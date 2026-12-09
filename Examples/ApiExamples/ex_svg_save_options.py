@@ -9,7 +9,7 @@ import aspose.words as aw
 import aspose.words.saving
 import io
 import system_helper
-from api_example_base import ApiExampleBase, ARTIFACTS_DIR, MY_DIR
+from api_example_base import ApiExampleBase, ARTIFACTS_DIR, MY_DIR, FONTS_DIR
 
 class ExSvgSaveOptions(ApiExampleBase):
 
@@ -116,3 +116,77 @@ class ExSvgSaveOptions(ApiExampleBase):
             print(f'Resource #{mSavedResourceCount} "{args.resource_file_name}"')
             print('\t' + args.resource_file_uri)
     #ExEnd
+    
+    
+    def test_use_web_fonts(self):
+        #ExStart:UseWebFonts
+        #ExFor:SvgTextOutputMode
+        #ExFor:SvgSaveOptions.export_embedded_fonts
+        #ExFor:SvgSaveOptions.font_format
+        #ExSummary:Shows how to export SVG text with linked or embedded TrueType web fonts.
+        doc = aw.Document()
+        doc.font_settings = aw.fonts.FontSettings()
+        doc.font_settings.set_fonts_sources(
+            sources=[aw.fonts.FileFontSource(file_path=FONTS_DIR + "Arvo-Regular.ttf")]
+        )
+
+        builder = aw.DocumentBuilder(doc=doc)
+        builder.font.name = "Arvo"
+        builder.write("Text with a web font.")
+
+        options = aw.saving.SvgSaveOptions()
+        options.text_output_mode = aw.saving.SvgTextOutputMode.USE_WEB_FONTS
+        options.font_format = aw.saving.ExportFontFormat.TTF
+        options.export_embedded_fonts = False
+
+        # Save the font as a separate file referenced by the SVG.
+        linked_svg_path = ARTIFACTS_DIR + "SvgSaveOptions.UseWebFonts.Linked.svg"
+        doc.save(file_name=linked_svg_path, save_options=options)
+
+        # Embed the font in the SVG as a Base64 data URI.
+        embedded_svg_path = ARTIFACTS_DIR + "SvgSaveOptions.UseWebFonts.Embedded.svg"
+        options.export_embedded_fonts = True
+        doc.save(file_name=embedded_svg_path, save_options=options)
+        #ExEnd:UseWebFonts
+        linked_svg = system_helper.io.File.read_all_text(linked_svg_path)
+        embedded_svg = system_helper.io.File.read_all_text(embedded_svg_path)
+
+        assert "@font-face" in linked_svg
+        assert "@font-face" in embedded_svg
+
+        svg = "{http://www.w3.org/2000/svg}"
+
+        import os
+        import re
+        import base64
+        import xml.etree.ElementTree as ET
+
+        linked_root = ET.fromstring(linked_svg)
+        embedded_root = ET.fromstring(embedded_svg)
+
+        assert "Text with a web font." in ["".join(text.itertext()) for text in linked_root.findall(".//" + svg + "text")]
+
+        assert "Text with a web font." in ["".join(text.itertext()) for text in linked_root.findall(".//" + svg + "text")]
+
+        linked_font_pattern = r"""url\(['"]?([^'"()]+\.ttf)['"]?\)"""
+        linked_font = re.search(linked_font_pattern, linked_svg)
+
+        assert linked_font is not None
+        assert re.search(linked_font_pattern, embedded_svg) is None
+
+        linked_font_bytes = system_helper.io.File.read_all_bytes(
+            os.path.join(ARTIFACTS_DIR, linked_font.group(1))
+        )
+
+        embedded_font_pattern = r"""url\(['"]?data:[^;,]+;base64,([A-Za-z0-9+/=]+)['"]?\)"""
+        embedded_font = re.search(embedded_font_pattern, embedded_svg)
+
+        assert embedded_font is not None
+        assert re.search(embedded_font_pattern, linked_svg) is None
+
+        embedded_font_bytes = base64.b64decode(embedded_font.group(1))
+
+        true_type_signature = bytes([0, 1, 0, 0])
+
+        assert linked_font_bytes[:4] == true_type_signature
+        assert embedded_font_bytes[:4] == true_type_signature
