@@ -1573,10 +1573,10 @@ class ExDocument(ApiExampleBase):
         #ExEnd:RemoveCustomizations
 
     def test_readability_statistics_flesch_scores(self):
-        # ExStart:ReadabilityStatisticsFleschScores
-        # ExFor:ReadabilityStatistics
-        # ExFor:Document.readability_statistics
-        # ExSummary:Shows how to calculate and display the Flesch reading scores for a document.
+        #ExStart:ReadabilityStatisticsFleschScores
+        #ExFor:ReadabilityStatistics
+        #ExFor:Document.readability_statistics
+        #ExSummary:Shows how to calculate and display the Flesch reading scores for a document.
         doc = aw.Document()
         builder = aw.DocumentBuilder(doc=doc)
         builder.writeln(
@@ -1591,12 +1591,13 @@ class ExDocument(ApiExampleBase):
         self.assertGreaterEqual(stats.flesch_reading_easy, 0)
         self.assertLessEqual(stats.flesch_reading_easy, 190)
         self.assertLessEqual(stats.flesch_kincaid_grade_level, 0)
+        #ExEnd:ReadabilityStatisticsFleschScores
 
     def test_remove_document_information(self):
-        # ExStart:RemoveDocumentInformation
-        # ExFor:Document.remove_document_information
-        # ExFor:RemoveDocumentInformationType
-        # ExSummary:Shows how to remove comments and document properties and accept tracked changes in one operation.
+        #ExStart:RemoveDocumentInformation
+        #ExFor:Document.remove_document_information
+        #ExFor:RemoveDocumentInformationType
+        #ExSummary:Shows how to remove comments and document properties and accept tracked changes in one operation.
         doc = aw.Document()
         builder = aw.DocumentBuilder(doc=doc)
         builder.write("Original content. ")
@@ -1615,7 +1616,7 @@ class ExDocument(ApiExampleBase):
         doc.remove_document_information(aw.RemoveDocumentInformationType.DOCUMENT_PROPERTIES)
         output_path = ARTIFACTS_DIR + "Document.RemoveDocumentInformation.docx"
         doc.save(file_name=output_path)
-        # ExEnd:RemoveDocumentInformation
+        #ExEnd:RemoveDocumentInformation
         doc = aw.Document(file_name=output_path)
         self.assertEqual(0, doc.get_child_nodes(aw.NodeType.COMMENT, True).count)
 
@@ -1627,9 +1628,9 @@ class ExDocument(ApiExampleBase):
         self.assertEqual(0, doc.custom_document_properties.count)
 
     def test_remove_hidden_document_information(self):
-        # ExStart:RemoveHiddenDocumentInformation
-        # ExFor:RemoveDocumentInformationType
-        # ExSummary:Shows how to remove hidden text and shapes while keeping visible content.
+        #ExStart:RemoveHiddenDocumentInformation
+        #ExFor:RemoveDocumentInformationType
+        #ExSummary:Shows how to remove hidden text and shapes while keeping visible content.
         doc = aw.Document()
         builder = aw.DocumentBuilder(doc=doc)
         builder.writeln("Visible text.")
@@ -1641,7 +1642,7 @@ class ExDocument(ApiExampleBase):
         hidden_shape.hidden = True
         doc.remove_document_information(aw.RemoveDocumentInformationType.HIDDEN_TEXT)
         doc.remove_document_information(aw.RemoveDocumentInformationType.HIDDEN_SHAPES)
-        # ExEnd:RemoveHiddenDocumentInformation
+        #ExEnd:RemoveHiddenDocumentInformation
         self.assertTrue(("Visible text." in doc.range.text))
         self.assertNotIn("Hidden text.", doc.range.text)
 
@@ -1650,9 +1651,9 @@ class ExDocument(ApiExampleBase):
         self.assertEqual(0, shapes.index_of(visible_shape))
 
     def test_remove_custom_xml_and_headers_footers(self):
-        # ExStart:RemoveCustomXmlAndHeadersFooters
-        # ExFor:RemoveDocumentInformationType
-        # ExSummary:Shows how to remove custom XML parts, headers, footers, and watermarks from a document.
+        #ExStart:RemoveCustomXmlAndHeadersFooters
+        #ExFor:RemoveDocumentInformationType
+        #ExSummary:Shows how to remove custom XML parts, headers, footers, and watermarks from a document.
         doc = aw.Document()
         builder = aw.DocumentBuilder(doc=doc)
         builder.writeln("Document body.")
@@ -1664,7 +1665,7 @@ class ExDocument(ApiExampleBase):
         doc.custom_xml_parts.add(id='{' + str(uuid.uuid4()) + '}', xml="<review><status>Draft</status></review>")
         doc.remove_document_information(aw.RemoveDocumentInformationType.CUSTOM_XML_DATA)
         doc.remove_document_information(aw.RemoveDocumentInformationType.HEADERS_FOOTERS_AND_WATERMARKS)
-        # ExEnd:RemoveCustomXmlAndHeadersFooters
+        #ExEnd:RemoveCustomXmlAndHeadersFooters
 
         self.assertEqual(0, doc.custom_xml_parts.count)
         self.assertEqual(0, doc.first_section.headers_footers.count)
@@ -1672,25 +1673,25 @@ class ExDocument(ApiExampleBase):
         self.assertTrue(("Document body." in doc.range.text))
 
     def test_remove_document_personal_information(self):
-        # ExStart:RemoveDocumentPersonalInformation
-        # ExFor:RemoveDocumentInformationType
-        # ExSummary:Shows how to clear personal information from a document while retaining its title.
+        #ExStart:RemoveDocumentPersonalInformation
+        #ExFor:RemoveDocumentInformationType
+        #ExSummary:Shows how to clear personal information from a document while retaining its title.
         doc = aw.Document()
         doc.built_in_document_properties.author = "Jane Doe"
         doc.built_in_document_properties.company = "Contoso"
         doc.built_in_document_properties.title = "Quarterly report"
         # Removing personal information also sets the document's privacy flag for subsequent saves.
         doc.remove_document_information(aw.RemoveDocumentInformationType.REMOVE_PERSONAL_INFORMATION)
-        # ExEnd:RemoveDocumentPersonalInformation
+        #ExEnd:RemoveDocumentPersonalInformation
         self.assertFalse(doc.built_in_document_properties.author)
         self.assertFalse(doc.built_in_document_properties.company)
         self.assertEqual("Quarterly report", doc.built_in_document_properties.title)
         self.assertTrue(doc.remove_personal_information)
 
     def test_remove_all_document_information(self):
-        # ExStart:RemoveAllDocumentInformation
-        # ExFor:RemoveDocumentInformationType
-        # ExSummary:Shows how to keep all information or remove all supported categories from a document.
+        #ExStart:RemoveAllDocumentInformation
+        #ExFor:RemoveDocumentInformationType
+        #ExSummary:Shows how to keep all information or remove all supported categories from a document.
         doc = aw.Document()
         builder = aw.DocumentBuilder(doc=doc)
         builder.writeln("Visible content.")
@@ -1700,7 +1701,7 @@ class ExDocument(ApiExampleBase):
         unchanged = doc.clone()
         unchanged.remove_document_information(aw.RemoveDocumentInformationType.NONE)
         doc.remove_document_information(aw.RemoveDocumentInformationType.ALL)
-        # ExEnd:RemoveAllDocumentInformation
+        #ExEnd:RemoveAllDocumentInformation
         self.assertEqual(1, unchanged.custom_document_properties.count)
         self.assertTrue(("Hidden content." in unchanged.range.text))
         self.assertEqual(0, doc.custom_document_properties.count)
