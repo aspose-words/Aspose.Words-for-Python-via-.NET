@@ -635,7 +635,7 @@ class ExDocumentBuilder(ApiExampleBase):
         #ExEnd
         doc = aw.Document(file_name=ARTIFACTS_DIR + 'DocumentBuilder.InsertTableWithStyle.docx')
         doc.expand_table_styles_to_direct_formatting()
-        self.assertEqual('Medium Shading 1 Accent 1', table.style.name)
+        self.assertEqual('Medium Shading 1 - Accent 1', table.style.name)
         self.assertEqual(aw.tables.TableStyleOptions.FIRST_COLUMN | aw.tables.TableStyleOptions.ROW_BANDS | aw.tables.TableStyleOptions.FIRST_ROW, table.style_options)
         self.assertEqual(189, table.first_row.first_cell.cell_format.shading.background_pattern_color.b)
         self.assertEqual(aspose.pydrawing.Color.white.to_argb(), table.first_row.first_cell.first_paragraph.runs[0].font.color.to_argb())
