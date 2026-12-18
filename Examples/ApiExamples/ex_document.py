@@ -981,7 +981,7 @@ class ExDocument(ApiExampleBase):
         for save_without_personal_info in [False, True]:
             #ExStart
             #ExFor:Document.remove_personal_information
-            #ExSummary:Shows how to enable the removal of personal information during a manual save.
+            #ExSummary:Shows how to clear the author and company when saving a document.
             doc = aw.Document()
             builder = aw.DocumentBuilder(doc=doc)
             # Insert some content with personal information.
@@ -993,8 +993,8 @@ class ExDocument(ApiExampleBase):
             # This flag is equivalent to File -> Options -> Trust Center -> Trust Center Settings... ->
             # Privacy Options -> "Remove personal information from file properties on save" in Microsoft Word.
             doc.remove_personal_information = save_without_personal_info
-            # This option will not take effect during a save operation made using Aspose.Words.
-            # Personal data will be removed from our document with the flag set when we save it manually using Microsoft Word.
+            # When enabled, saving with Aspose.Words clears the author and company properties.
+            # The author of a tracked revision is retained.
             doc.save(file_name=ARTIFACTS_DIR + 'Document.RemovePersonalInformation.docx')
             doc = aw.Document(file_name=ARTIFACTS_DIR + 'Document.RemovePersonalInformation.docx')
             self.assertEqual(save_without_personal_info, doc.remove_personal_information)
@@ -1597,7 +1597,7 @@ class ExDocument(ApiExampleBase):
         #ExStart:RemoveDocumentInformation
         #ExFor:Document.remove_document_information
         #ExFor:RemoveDocumentInformationType
-        #ExSummary:Shows how to remove comments and document properties and accept tracked changes in one operation.
+        #ExSummary:Shows how to remove comments and document properties and accept tracked changes.
         doc = aw.Document()
         builder = aw.DocumentBuilder(doc=doc)
         builder.write("Original content. ")
@@ -1610,7 +1610,7 @@ class ExDocument(ApiExampleBase):
         doc.start_track_revisions(author="Reviewer", date_time=datetime.datetime(2026, 12, 1))
         builder.writeln("Reviewed content.")
         doc.stop_track_revisions()
-        # Combine the categories to clean up in a single call.
+        # Call the method once for each category.
         doc.remove_document_information(aw.RemoveDocumentInformationType.COMMENTS)
         doc.remove_document_information(aw.RemoveDocumentInformationType.REVISIONS)
         doc.remove_document_information(aw.RemoveDocumentInformationType.DOCUMENT_PROPERTIES)
